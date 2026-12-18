@@ -1,5 +1,5 @@
 diff --git a/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc b/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc
-index d61786f..f65119e 100644
+index c6c9730..16177bc 100644
 --- a/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc
 +++ b/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc
 @@ -2,7 +2,11 @@
@@ -15,7 +15,7 @@ index d61786f..f65119e 100644
  const htmode_order = [ "EHT", "HE", "VHT", "HT" ];
  
  let board = json(readfile("/etc/board.json"));
-@@ -51,7 +55,10 @@
+@@ -51,7 +55,10 @@ for (let phy_name, phy in board.wlan) {
  
  		let band = info.bands[band_name];
  		let rband = radio.bands[band_name];
@@ -27,7 +27,7 @@ index d61786f..f65119e 100644
  
  		let width = band.max_width;
  		if (band_name == "2G")
-@@ -107,7 +114,10 @@
+@@ -107,11 +114,21 @@ set ${s}.num_global_macaddr='${num_global_macaddr || ''}'
  
  set ${si}=wifi-iface
  set ${si}.device='${name}'
@@ -39,17 +39,15 @@ index d61786f..f65119e 100644
  set ${si}.mode='ap'
  set ${si}.ssid='${defaults?.ssid || "OpenWrt"}'
  set ${si}.encryption='${defaults?.encryption || encryption}'
-@@ -110,6 +117,14 @@
- set ${si}.mode='ap'
- set ${si}.ssid='${defaults?.ssid || "OpenWrt"}'
- set ${si}.encryption='${defaults?.encryption || encryption}'
-+/* An open network is requested with encryption "none" (03-sy108-wifi). Drop the
-+ * empty key entirely: mac80211 emits an empty key= line for it, which
-+ * wifi-scripts rejects when encryption is none. */
+-set ${si}.key='${defaults?.key || ""}'
++/* acheng: an open network must not emit an empty key= line, which wifi-scripts
++ * rejects when encryption is none. Otherwise keep the original key handling. */
 +if (defaults?.encryption === "none")
 +	delete ${si}.key
-+
-+/* An explicit non-default key must reach wifi-scripts untouched. */
-+if (defaults?.key)
++else if (defaults?.key)
 +	set ${si}.key='${defaults.key}'
- set ${si}.key='${defaults?.key || key}'
++else
++	set ${si}.key='${defaults?.key || ""}'
+ set ${si}.disabled='${defaults ? 0 : 1}'
+ 
+ `);

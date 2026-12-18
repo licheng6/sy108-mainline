@@ -6,4 +6,3 @@
 050-dnsmasq-jail-pidfile.patch
 060-procd-jail-status.patch
 070-wifi-default-network.patch
-080-wifi-open-network.patch
