@@ -39,3 +39,17 @@ index d61786f..f65119e 100644
  set ${si}.mode='ap'
  set ${si}.ssid='${defaults?.ssid || "OpenWrt"}'
  set ${si}.encryption='${defaults?.encryption || encryption}'
+@@ -110,6 +117,14 @@
+ set ${si}.mode='ap'
+ set ${si}.ssid='${defaults?.ssid || "OpenWrt"}'
+ set ${si}.encryption='${defaults?.encryption || encryption}'
++/* An open network is requested with encryption "none" (03-sy108-wifi). Drop the
++ * empty key entirely: mac80211 emits an empty key= line for it, which
++ * wifi-scripts rejects when encryption is none. */
++if (defaults?.encryption === "none")
++	delete ${si}.key
++
++/* An explicit non-default key must reach wifi-scripts untouched. */
++if (defaults?.key)
++	set ${si}.key='${defaults.key}'
+ set ${si}.key='${defaults?.key || key}'

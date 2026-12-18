@@ -75,7 +75,25 @@ if ! uci -q get firewall.usbmgmt >/dev/null; then
 	uci set firewall.usbmgmt.output=ACCEPT
 	uci set firewall.usbmgmt.forward=REJECT
 fi
+# acheng custom build: open the wired LAN port. 50-udx-usb-lan bridges a plugged
+# RTL8153B/AX88179 adapter into br-usb; give those physical ports a lan zone so
+# the wired client sits in the same zone as usbmgmt (br-usb, 192.168.9.1) and
+# wan, instead of being walled off by the usbmgmt forward=REJECT default.
+uci -q get firewall.lan >/dev/null || {
+	uci set firewall.lan=zone
+	uci set firewall.lan.name=lan
+	uci add_list firewall.lan.network=lan
+	uci set firewall.lan.input=ACCEPT
+	uci set firewall.lan.output=ACCEPT
+}
+# The physical wired ports 50-udx-usb-lan bridges into br-usb belong to lan.
+# A device entry overrides the (empty) lan interface, so the port lands in the
+# zone regardless of the interface's own device.
+for port in eth0 eth1 eth2 usb0 usb1; do
+	seen=" $(uci -q get "firewall.lan.device" || true) "
+	case "$seen" in *" $port "*) ;; *) uci add_list firewall.lan.device=$port ;; esac
+done
+uci commit firewall
 uci commit network
 uci commit dhcp
-uci commit firewall
 exit 0

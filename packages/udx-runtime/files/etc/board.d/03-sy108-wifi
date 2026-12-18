@@ -55,8 +55,10 @@
 
 board_config_update
 
-ucidef_set_wireless 2g 'SY108' 'psk2' '12345678'
-ucidef_set_wireless 5g 'SY108' 'psk2' '12345678'
+# acheng custom build: open network, no password. The 080 patch drops the empty
+# key for encryption "none".
+ucidef_set_wireless 2g 'acheng' 'none' ''
+ucidef_set_wireless 5g 'acheng' 'none' ''
 ucidef_set_country CN
 
 json_select_object wlan
